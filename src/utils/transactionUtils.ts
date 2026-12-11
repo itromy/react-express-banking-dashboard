@@ -6,7 +6,7 @@ export function sortTransactions(transactions: Transaction[], sort: {
     value: keyof Transaction;
     direction: SortDirection;
 }) : Transaction[] {
-     return transactions.sort((a, b) => {
+     return [...transactions].sort((a, b) => {
             const valueA = a[sort.value];
             const valueB = b[sort.value];
 
