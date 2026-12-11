@@ -5,7 +5,7 @@ const typeLabel: Record<Transaction["type"], string> = {
     expense: "Ausgabe",
 }
 
-export const TransactionList = ({ items, offset = 0, pageSize = 5, isFetching = false, error = null }: { items: Transaction[], offset?: number; pageSize?: number, isFetching: boolean, error: null | string }) => {
+export const TransactionList = ({ items, offset = 0, pageSize = 5, isFetching = false, error = null, onReload }: { items: Transaction[], offset?: number; pageSize?: number, isFetching: boolean, error: null | string, onReload?: () => void }) => {
 
     function renderItem(item: Transaction) {
 
@@ -59,14 +59,16 @@ export const TransactionList = ({ items, offset = 0, pageSize = 5, isFetching = 
 
         if(isFetching) text = 'Laden der Transaktionen...';
 
-        if(!!error) text = 'Fehler beim Laden.';
+    
+        if(error)  text = 'Fehler beim Laden.';
 
-        if(items.length === 0 && isFetching === false) text = ' Keine Transaktionen vorhanden.';
+        if(items.length === 0 && isFetching === false && !error) text = 'Keine Transaktionen vorhanden.';
 
         if(!!text) {
         return (
                     <div className="w-full max-w-2xl rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
                         {text}
+                        {error ? <button onClick={onReload}>Neu Laden</button> : null}
                     </div>
                 )
         }
