@@ -31,10 +31,11 @@ export const Search = ({ value, onChange }: SearchProps) => {
 
     return (
         <form onSubmit={e => e.preventDefault()}>
-            <label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                 Empfänger
                 <input
-                    className="border-solid border-black outline"
+                    className="w-full rounded-xl bg-white px-4 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-slate-200 outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-slate-400"
+                    placeholder="Nach Empfänger suchen…"
                     value={searchWord}
                     onChange={handleChange}
                     type="text"
