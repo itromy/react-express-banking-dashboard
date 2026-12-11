@@ -1,5 +1,5 @@
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { debounce } from "../utils/debounce";
 
 export type SearchProps = {
@@ -10,9 +10,15 @@ export type SearchProps = {
 export const Search = ({ value, onChange }: SearchProps) => {
     const [searchWord, setSearchWord] = useState(value ?? "");
 
+    const onChangeRef = useRef(onChange);
+
+    useEffect(() => {
+        onChangeRef.current = onChange;
+    }, [onChange]);
+
     const debouncedSearch = useMemo(
-        () => debounce(onChange, 400),
-        [onChange]
+        () => debounce((word: string) => onChangeRef.current(word), 400),
+        []
     );
 
     useEffect(() => {
@@ -24,7 +30,7 @@ export const Search = ({ value, onChange }: SearchProps) => {
     };
 
     return (
-        <form>
+        <form onSubmit={e => e.preventDefault()}>
             <label>
                 Empfänger
                 <input

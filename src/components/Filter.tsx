@@ -20,13 +20,13 @@ export const Filter = ({
         active ?? items[0]?.value ?? "all"
     );
 
-    if (items.length === 0) return null;
-
     useEffect(() => {
         onChange(activeFilter)
     }, [activeFilter])
 
 
+    if (items.length === 0) return null;
+    
     const renderFilter = (filter: FilterType): React.ReactNode => {
         return (
             <li key={filter.value} className="flex-1"><button

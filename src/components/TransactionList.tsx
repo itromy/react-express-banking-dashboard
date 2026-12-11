@@ -5,7 +5,8 @@ const typeLabel: Record<Transaction["type"], string> = {
     expense: "Ausgabe",
 }
 
-export const TransactionList = ({ items }: { items: Transaction[] }) => {
+export const TransactionList = ({ items, offset = 0, pageSize = 5 }: { items: Transaction[], offset?: number; pageSize?: number }) => {
+
 
     function renderItem(item: Transaction) {
 
@@ -69,7 +70,7 @@ export const TransactionList = ({ items }: { items: Transaction[] }) => {
                 <span className="text-sm text-slate-500">{items.length} Einträge</span>
             </header>
             <ul className="divide-y divide-slate-100">
-                {items.map(renderItem)}
+                {items.slice(offset, offset + pageSize).map(renderItem)}
             </ul>
         </section>
     )
