@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { type Transaction } from "../models/transaction"
+import { isValidTransaction } from "../utils/transactionUtils";
 
 export const useTransactions = () => {
     const [transactions, setTransactions] = useState<Transaction[]> ([])
@@ -24,7 +25,7 @@ export const useTransactions = () => {
                 return res.json()
             })
             .then(data => {
-                setTransactions(data.data)
+                setTransactions(data.data.filter(isValidTransaction))
             })
             .catch((e) => {
                 if (e.name === 'AbortError') return;

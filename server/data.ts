@@ -8,7 +8,28 @@ export type Transaction = {
   type: "income" | "expense";
 };
 
+// Absichtlich ungültige Einträge zum Testen der Validierung
+const invalidTransactions = [
+  // Ungültiges Datum → RangeError in Intl.DateTimeFormat
+  { id: 40, recipient: "Ungültiges Datum", amount: -10, date: "abc", type: "expense" },
+  // Deutsches Datumsformat → ebenfalls Invalid Date
+  { id: 41, recipient: "Deutsches Datum", amount: -20, date: "10.12.2026", type: "expense" },
+  // Leerer Empfänger
+  { id: 42, recipient: "", amount: -15, date: "2026-12-01", type: "expense" },
+  // Empfänger fehlt komplett
+  { id: 43, amount: -25, date: "2026-12-01", type: "expense" },
+  // Betrag als String
+  { id: 44, recipient: "Betrag als String", amount: "12,50", date: "2026-12-01", type: "expense" },
+  // Betrag null
+  { id: 45, recipient: "Betrag null", amount: null, date: "2026-12-01", type: "expense" },
+  // Unbekannter Typ
+  { id: 46, recipient: "Unbekannter Typ", amount: 100, date: "2026-12-01", type: "transfer" },
+  // Datum fehlt
+  { id: 47, recipient: "Datum fehlt", amount: -5, type: "expense" },
+] as unknown as Transaction[];
+
 export const transactions: Transaction[] = [
+  ...invalidTransactions,
   {
     id: 1,
     recipient: "Spotify",

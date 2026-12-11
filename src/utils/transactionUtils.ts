@@ -56,3 +56,44 @@ export function processTransactions(
 
     return sortTransactions(t, criteria.sort);
 }
+
+
+export function isValidTransaction(value: unknown): value is Transaction {
+    if(typeof value !== 'object' || value === null) {
+        console.log('Transaction is not an object', value);
+        return false;
+    }
+
+    const t = value as Record<string, unknown>;
+
+    if(typeof t.date !== 'string' || !t.date) {
+        console.log('Date is missing', t)
+        return false;
+    }
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date) || Number.isNaN(new Date(t.date).getTime())) {
+        console.log('Invalid date format', t);
+        return false;
+    }
+
+    if(typeof t.recipient !== 'string' || !t.recipient.trim()) {
+        console.log('Missing recipient', t);
+        return false;
+    }
+    if(!(typeof t.amount === 'number')){
+        console.log('Wrong Type of Amount', t);
+        return false;
+    }
+
+    if(!t.amount) {
+        console.log('No Amount', t);
+        return false;
+    };
+
+    if(t.type !== 'income' && t.type !== 'expense'){
+        console.log('No valid Transaction Type', t);
+        return false;
+    }
+
+    return true;
+}
