@@ -74,7 +74,7 @@ export const TransactionList = ({ items, offset = 0, pageSize = 5, isFetching = 
         }
 
         return (
-               <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100">
                 {items.slice(offset, offset + pageSize).map(renderItem)}
             </ul>
         )

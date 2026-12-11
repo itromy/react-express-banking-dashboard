@@ -219,4 +219,25 @@ export const transactions: Transaction[] = [
     date: "2026-11-01",
     type: "income",
   },
+    {
+    id: 31,
+    recipient: "Bäcker",
+    amount: -6.80,
+    date: "2026-10-31",
+    type: "expense",
+  },
+  {
+    id: 32,
+    recipient: "Bonus",
+    amount: 300,
+    date: "2026-10-30",
+    type: "income",
+  },
+  {
+    id: 33,
+    recipient: "ÖPNV",
+    amount: -49.00,
+    date: "2026-10-28",
+    type: "expense",
+  },
 ];

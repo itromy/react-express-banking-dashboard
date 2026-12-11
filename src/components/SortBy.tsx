@@ -7,12 +7,12 @@ export type SortByProps<T> = Sort<T> & {
 
 export type Sort<T> = {
     value: keyof T;
-    sortDirection?: SortDirection,
+    direction: SortDirection,
 }
 
 export type SortDirection = "asc" | "desc";
-export const SortBy = <T,>({value, sortDirection = "asc", onChange, text}: SortByProps<T>) => {
-    const [sortDirectionState, setSortDirectionState] = useState(sortDirection);
+export const SortBy = <T,>({value, direction, onChange, text}: SortByProps<T>) => {
+    const [sortDirectionState, setSortDirectionState] = useState(direction);
 
     const onToggle = () => {
         const newDirection = sortDirectionState === 'asc' ? 'desc' : 'asc';
