@@ -5,8 +5,7 @@ const typeLabel: Record<Transaction["type"], string> = {
     expense: "Ausgabe",
 }
 
-export const TransactionList = ({ items, offset = 0, pageSize = 5 }: { items: Transaction[], offset?: number; pageSize?: number }) => {
-
+export const TransactionList = ({ items, offset = 0, pageSize = 5, isFetching = false, error = null }: { items: Transaction[], offset?: number; pageSize?: number, isFetching: boolean, error: null | string }) => {
 
     function renderItem(item: Transaction) {
 
@@ -55,12 +54,29 @@ export const TransactionList = ({ items, offset = 0, pageSize = 5 }: { items: Tr
     }
 
 
-    if (items.length === 0) {
+    const renderContent = () => {
+        let text;
+
+        if(isFetching) text = 'Laden der Transaktionen...';
+
+        if(!!error) text = 'Fehler beim Laden.';
+
+        if(items.length === 0 && isFetching === false) text = ' Keine Transaktionen vorhanden.';
+
+        if(!!text) {
         return (
-            <div className="w-full max-w-2xl rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-                Keine Transaktionen vorhanden.
-            </div>
-        );
+                    <div className="w-full max-w-2xl rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+                        {text}
+                    </div>
+                )
+        }
+
+        return (
+               <ul className="divide-y divide-slate-100">
+                {items.slice(offset, offset + pageSize).map(renderItem)}
+            </ul>
+        )
+      
     }
 
     return (
@@ -69,9 +85,7 @@ export const TransactionList = ({ items, offset = 0, pageSize = 5 }: { items: Tr
                 <h2 className="text-lg font-semibold text-slate-900">Transaktionen</h2>
                 <span className="text-sm text-slate-500">{items.length} Einträge</span>
             </header>
-            <ul className="divide-y divide-slate-100">
-                {items.slice(offset, offset + pageSize).map(renderItem)}
-            </ul>
+            {renderContent()}
         </section>
     )
 }

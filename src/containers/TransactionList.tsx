@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { type Transaction, transactions } from "../models/transaction"
+import { useEffect, useState } from "react"
+import { type Transaction } from "../models/transaction"
 import { TransactionList } from "../components/TransactionList";
 import { Filter, type FilterType } from "../components/Filter";
 import { Search } from "../components/Search";
@@ -7,7 +7,10 @@ import { SortBy, type Sort, type SortDirection } from "../components/SortBy";
 import { Pagination } from "../components/Pagination";
 
 export const TransActionListContainer = () => {
-    const [transactionState, setTransactionState] = useState<Transaction[]>(transactions);
+    const [error, setError] = useState<string | null>(null);
+    const [isFetching, setIsFetching] = useState<boolean>(false);
+    const [transactions, setTransactions] = useState<Transaction[]>([]);
+    const [transactionState, setTransactionState] = useState<Transaction[]>([]);
     const [searchWord, setSearchWord] = useState("");
     const [sort, setSort] = useState<Sort<Transaction>>({
         value: "recipient",
@@ -19,6 +22,27 @@ export const TransActionListContainer = () => {
     });
 
     const MAX_NUMBER_TRANSACTIONS = 5;
+
+    useEffect(() => {
+        setIsFetching(true);
+         fetch('http://localhost:3000/api/transactions')
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`HTTP error: ${res.status}`);
+            }
+
+            return res.json();
+        })
+        .then(body => {
+            setTransactions(body.data);
+            setTransactionState(body.data);
+        })
+        .catch(error => {
+            console.error('Fehler beim Laden der Transaktionen:', error);
+        }).finally(() => {
+            setIsFetching(false);
+        })
+    }, [])
 
     const searchForRecipient = (recipient: string) => {
         setSearchWord(recipient);
@@ -95,7 +119,7 @@ export const TransActionListContainer = () => {
             <SortBy text="Empfänger" value={'recipient'} onChange={onSort}/>
             <SortBy text="Betrag"  value={'amount'} onChange={onSort}/>
             <Filter items={filters} onChange={filterTransactionsByType}/>
-            <TransactionList offset={pagination.offset} items={shownTransactions}/>
+            <TransactionList isFetching={isFetching} error={error}offset={pagination.offset} items={shownTransactions}/>
             <Pagination onChange={handlePageChange } active={pagination.active} numberOfPages={Math.ceil(shownTransactions.length / MAX_NUMBER_TRANSACTIONS)}/>
         </div>
     )
