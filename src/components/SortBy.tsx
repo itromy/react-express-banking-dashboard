@@ -1,9 +1,8 @@
-import { useState } from "react";
-
 export type SortByProps<T> = Sort<T> & {
     text: string;
     onChange?: (value: keyof T, direction: SortDirection) => void;
     active?: boolean;
+    defaultDirection?: SortDirection;
 }
 
 export type Sort<T> = {
@@ -12,12 +11,16 @@ export type Sort<T> = {
 }
 
 export type SortDirection = "asc" | "desc";
-export const SortBy = <T,>({value, direction, onChange, text, active}: SortByProps<T>) => {
-    const [sortDirectionState, setSortDirectionState] = useState(direction);
-
+export const SortBy = <T,>({value, direction, onChange, text, active, defaultDirection = 'desc'}: SortByProps<T>) => {
     const onToggle = () => {
-        const newDirection = sortDirectionState === 'asc' ? 'desc' : 'asc';
-        setSortDirectionState(newDirection);
+        let newDirection: SortDirection = 'asc';
+
+        if(active) {
+            newDirection = direction === 'asc' ? 'desc' : 'asc';
+        }
+        else {
+            newDirection = defaultDirection;
+        }
         onChange?.(value, newDirection);
     }
 
@@ -30,7 +33,7 @@ export const SortBy = <T,>({value, direction, onChange, text, active}: SortByPro
             }`}
             onClick={onToggle}>
             {text}
-            {sortDirectionState === 'asc' ? "▲": "▼"}
+            {active ? (direction === 'asc' ? "▲": "▼") : null}
         </button>
     )
 }

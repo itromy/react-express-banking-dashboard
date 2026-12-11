@@ -83,9 +83,9 @@ export const TransActionListContainer = () => {
     return (
         <div className="w-full max-w-2xl space-y-4">
             <Search value={searchWord} onChange={searchForRecipient} />
-            <SortBy active={sort.value === 'date'} direction={'desc'} text="Datum" value={'date'} onChange={onSort} />
-            <SortBy active={sort.value === 'recipient'} direction={'asc'} text="Empfänger" value={'recipient'} onChange={onSort} />
-            <SortBy active={sort.value === 'amount'} direction={'desc'} text="Betrag" value={'amount'} onChange={onSort} />
+            <SortBy active={sort.value === 'date'} direction={sort.direction} text="Datum" value={'date'} onChange={onSort} />
+            <SortBy defaultDirection={'asc'}  active={sort.value === 'recipient'} direction={sort.direction} text="Empfänger" value={'recipient'} onChange={onSort} />
+            <SortBy  active={sort.value === 'amount'} direction={sort.direction} text="Betrag" value={'amount'} onChange={onSort} />
             <Filter items={filters} onChange={filterTransactionsByType} />
             <TransactionList onReload={reloadTransactions} isFetching={isFetching} error={error} offset={pagination.offset} items={shownTransactions} />
             <Pagination onChange={handlePageChange} active={pagination.active} numberOfPages={Math.ceil(shownTransactions.length / MAX_NUMBER_TRANSACTIONS)} />
