@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { type Transaction } from "../models/transaction"
 import { TransactionList } from "../components/TransactionList";
 import { Filter, type FilterType } from "../components/Filter";
@@ -6,7 +6,7 @@ import { Search } from "../components/Search";
 import { SortBy, type Sort, type SortDirection } from "../components/SortBy";
 import { Pagination } from "../components/Pagination";
 import { useTransactions } from "../hooks/useTransactions";
-import { filterTransactionByRecipient, filterTransactionByType, sortTransactions } from "../utils/transactionUtils";
+import { processTransactions } from "../utils/transactionUtils";
 
 export const TransActionListContainer = () => {
     const [filterType, setFilterType] = useState<string>('all');
@@ -59,13 +59,18 @@ export const TransActionListContainer = () => {
         });
     }
 
-    const getTransactions = () => {
-        let t = filterTransactionByRecipient(transactions, searchWord);
-
-        t = filterTransactionByType(t, filterType)
-
-        return sortTransactions(t, sort);
-    }
+    const shownTransactions = useMemo(() => {
+     return processTransactions(transactions, {
+        filter: {
+            recipient: searchWord,
+            type: {
+                text: '',
+                value: filterType
+            },
+            
+        },
+        sort})
+    }, [transactions, searchWord, filterType, sort])
 
 
     const handlePageChange = (index: number) => {
@@ -81,8 +86,8 @@ export const TransActionListContainer = () => {
             <SortBy direction={'asc'} text="Empfänger" value={'recipient'} onChange={onSort} />
             <SortBy direction={'asc'} text="Betrag" value={'amount'} onChange={onSort} />
             <Filter items={filters} onChange={filterTransactionsByType} />
-            <TransactionList onReload={reloadTransactions} isFetching={isFetching} error={error} offset={pagination.offset} items={getTransactions()} />
-            <Pagination onChange={handlePageChange} active={pagination.active} numberOfPages={Math.ceil(getTransactions().length / MAX_NUMBER_TRANSACTIONS)} />
+            <TransactionList onReload={reloadTransactions} isFetching={isFetching} error={error} offset={pagination.offset} items={shownTransactions} />
+            <Pagination onChange={handlePageChange} active={pagination.active} numberOfPages={Math.ceil(shownTransactions.length / MAX_NUMBER_TRANSACTIONS)} />
         </div>
     )
 }

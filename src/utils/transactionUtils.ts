@@ -1,5 +1,5 @@
 import type { FilterType } from "../components/Filter";
-import type { SortDirection } from "../components/SortBy";
+import type { Sort, SortDirection } from "../components/SortBy";
 import type { Transaction } from "../models/transaction";
 
 export function sortTransactions(transactions: Transaction[], sort: {
@@ -30,4 +30,29 @@ export function filterTransactionByType(transactions: Transaction[], filterType:
     if(filterType === 'all') return transactions;
 
     return transactions.filter(t => t.type === filterType);
+}
+
+
+export type TransactionCriteria = {
+    sort: Sort<Transaction>,
+    filter: {
+        recipient?: string,
+        type: FilterType,
+    }
+};
+
+export function processTransactions(
+  transactions: Transaction[],
+  criteria: TransactionCriteria
+): Transaction[] {
+
+    let t = transactions;
+
+    if(criteria.filter.recipient) {
+        t = filterTransactionByRecipient(transactions, criteria.filter.recipient);
+    }
+     
+    t = filterTransactionByType(t, criteria.filter.type.value)
+
+    return sortTransactions(t, criteria.sort);
 }
