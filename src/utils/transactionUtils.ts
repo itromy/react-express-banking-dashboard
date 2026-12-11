@@ -7,18 +7,24 @@ export function sortTransactions(transactions: Transaction[], sort: {
     direction: SortDirection;
 }) : Transaction[] {
      return [...transactions].sort((a, b) => {
-            const valueA = a[sort.value];
-            const valueB = b[sort.value];
+           const valueA = a[sort.value];
+           const valueB = b[sort.value];
 
-            if (typeof valueA === 'number' && typeof valueB === 'number') {
-                return sort.direction === 'asc'
-                    ? valueA - valueB
-                    : valueB - valueA;
+            switch(sort.value) {
+                case 'amount':
+                     return sort.direction === 'asc'
+                    ? valueA as number - (valueB as number)
+                    : valueB as number - (valueA as number);
+                case 'recipient':
+                    return  sort.direction === 'asc'
+                        ? String(valueA).localeCompare(String(valueB), 'de')
+                        : String(valueB).localeCompare(String(valueA), 'de');
+                case "date":
+                default:
+                    return  sort.direction === 'asc'
+                        ? a.date.localeCompare(b.date)
+                        : b.date.localeCompare(a.date);
             }
-
-            return sort.direction === 'asc'
-                ? String(valueA).localeCompare(String(valueB), 'de')
-                : String(valueB).localeCompare(String(valueA), 'de'); 
     });
 }
 
