@@ -14,6 +14,68 @@ app.get("/api/transactions", (req, res) => {
     }, 3000)
 });
 
+const notifications = [
+    {
+        id: "1",
+        title: "Überweisung ausgeführt",
+        message: "Deine Überweisung an Max Mustermann über 120,00 € wurde ausgeführt.",
+        type: "success",
+        read: false,
+        createdAt: "2026-12-13-09:15",
+    },
+    {
+        id: "2",
+        title: "Kontostand niedrig",
+        message: "Dein Kontostand liegt unter 100,00 €.",
+        type: "warning",
+        read: false,
+        createdAt: "2026-12-12-18:40",
+    },
+    {
+        id: "3",
+        title: "Neue Funktion",
+        message: "Du kannst Transaktionen jetzt nach Datum sortieren.",
+        type: "info",
+        read: true,
+        createdAt: "2026-12-10-11:05",
+    },
+];
+
+app.get("/api/notifications", (req, res) => {
+    res.json({ data: notifications });
+});
+
+app.patch("/api/notifications/:id", (req, res) => {
+    const notification = notifications.find(n => n.id === req.params.id);
+
+    if (!notification) {
+        return res.status(404).json({ error: "Notification nicht gefunden." });
+    }
+
+    const { read } = req.body ?? {};
+
+    if (typeof read !== "boolean") {
+        return res.status(400).json({ errors: { read: "read muss true oder false sein." } });
+    }
+
+    notification.read = read;
+
+    res.json({ data: notification });
+});
+
+app.delete("/api/notifications/:id", (req, res) => {
+    const index = notifications.findIndex(n => n.id === req.params.id);
+
+    console.log('****index', index);
+    if (index === -1) {
+        return res.status(404).json({ error: "Notification nicht gefunden." });
+    }
+
+    notifications.splice(index, 1);
+
+    res.status(204).end();
+});
+
 const OPERATIONS = ["Sofort", "Termin", "Dauer"];
 const IBAN_REGEX = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
