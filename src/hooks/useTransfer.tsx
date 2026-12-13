@@ -42,21 +42,21 @@ export const useTransfer = () => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...state, amount: Number(state.amount) })
         })
-        .then(res => {
+        .then(async res => {
             if(!res.ok) {
-                throw new Error('Error to fetch data')
+                throw await res.json();
             }
 
             setIsSuccess(true);
-            setError('')
+            setError({})
         })
         .catch((e) => {
             setIsSuccess(false);
-          
+
 
               if (e.errors) {
-       
-                    setError(Object.values(e.errors).join(' '));
+
+                    setError(e.errors);
                 }
 
             })
