@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { type Transaction } from "../models/transaction"
-import { TransactionList } from "../components/TransactionList";
+import { TransactionList } from "../components/transactions/TransactionList";
 import { Filter, type FilterType } from "../components/Filter";
 import { Search } from "../components/Search";
 import { SortBy, type Sort, type SortDirection } from "../components/SortBy";
@@ -8,7 +8,7 @@ import { Pagination } from "../components/Pagination";
 import { useTransactions } from "../hooks/useTransactions";
 import { processTransactions } from "../utils/transactionUtils";
 
-export const TransActionListContainer = () => {
+export const TransActionListView = () => {
     const [filterType, setFilterType] = useState<string>('all');
     const [searchWord, setSearchWord] = useState("");
     const [sort, setSort] = useState<Sort<Transaction>>({
@@ -88,7 +88,7 @@ export const TransActionListContainer = () => {
             <SortBy  active={sort.value === 'amount'} direction={sort.direction} text="Betrag" value={'amount'} onChange={onSort} />
             <Filter items={filters} onChange={filterTransactionsByType} />
             <TransactionList onReload={reloadTransactions} isFetching={isFetching} error={error} offset={pagination.offset} items={shownTransactions} />
-            <Pagination onChange={handlePageChange} active={pagination.active} numberOfPages={Math.ceil(shownTransactions.length / MAX_NUMBER_TRANSACTIONS)} />
+            <Pagination onChange={handlePageChange} active={pagination.active} total={Math.ceil(shownTransactions.length / MAX_NUMBER_TRANSACTIONS)} />
         </div>
     )
 }
