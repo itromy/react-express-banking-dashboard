@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 export type FilterProps = {
     items: FilterType[];
@@ -11,7 +11,7 @@ export type FilterType = {
     value: string;
 }
 
-export const Filter = ({
+export const Filter = React.memo(({
     items,
     active,
     onChange
@@ -44,4 +44,4 @@ export const Filter = ({
             {items.map(renderFilter)}
         </ul>
     )
-}
+});

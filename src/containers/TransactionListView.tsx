@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { type Transaction } from "../models/transaction"
 import { TransactionList } from "../components/transactions/TransactionList";
 import { Filter, type FilterType } from "../components/Filter";
@@ -7,6 +7,18 @@ import { SortBy, type Sort, type SortDirection } from "../components/SortBy";
 import { Pagination } from "../components/Pagination";
 import { useTransactions } from "../hooks/useTransactions";
 import { processTransactions } from "../utils/transactionUtils";
+
+const MAX_NUMBER_TRANSACTIONS = 5;
+const FILTERS: FilterType[] = [{
+    text: 'Alle',
+    value: 'all'
+}, {
+    text: 'Einnahmen',
+    value: 'income'
+}, {
+    text: 'Ausgaben',
+    value: 'expense'
+}];
 
 export const TransActionListView = () => {
     const [filterType, setFilterType] = useState<string>('all');
@@ -20,7 +32,6 @@ export const TransActionListView = () => {
         offset: 0,
     });
 
-    const MAX_NUMBER_TRANSACTIONS = 5;
 
     const { isFetching, error, transactions, reloadTransactions } = useTransactions();
 
@@ -29,27 +40,17 @@ export const TransActionListView = () => {
         resetPagination();
     };
 
-    const filters: FilterType[] = [{
-        text: 'Alle',
-        value: 'all'
-    }, {
-        text: 'Einnahmen',
-        value: 'income'
-    }, {
-        text: 'Ausgaben',
-        value: 'expense'
-    }]
-
-    const resetPagination = () => {
+    const resetPagination = useCallback(() => {
         setPagination({
             offset: 0,
             active: 0
         });
-    }
-    const filterTransactionsByType = (value: string): void => {
+    }, []);
+
+    const filterTransactionsByType = useCallback((value: string): void => {
         resetPagination();
         setFilterType(value);
-    }
+    }, [resetPagination])
 
     const onSort = (value: keyof Transaction, direction: SortDirection) => {
         resetPagination();
@@ -60,16 +61,17 @@ export const TransActionListView = () => {
     }
 
     const shownTransactions = useMemo(() => {
-     return processTransactions(transactions, {
-        filter: {
-            recipient: searchWord,
-            type: {
-                text: '',
-                value: filterType
+        return processTransactions(transactions, {
+            filter: {
+                recipient: searchWord,
+                type: {
+                    text: '',
+                    value: filterType
+                },
+
             },
-            
-        },
-        sort})
+            sort
+        })
     }, [transactions, searchWord, filterType, sort])
 
 
@@ -84,9 +86,9 @@ export const TransActionListView = () => {
         <div className="w-full max-w-2xl space-y-4">
             <Search value={searchWord} onChange={searchForRecipient} />
             <SortBy active={sort.value === 'date'} direction={sort.direction} text="Datum" value={'date'} onChange={onSort} />
-            <SortBy defaultDirection={'asc'}  active={sort.value === 'recipient'} direction={sort.direction} text="Empfänger" value={'recipient'} onChange={onSort} />
-            <SortBy  active={sort.value === 'amount'} direction={sort.direction} text="Betrag" value={'amount'} onChange={onSort} />
-            <Filter items={filters} onChange={filterTransactionsByType} />
+            <SortBy defaultDirection={'asc'} active={sort.value === 'recipient'} direction={sort.direction} text="Empfänger" value={'recipient'} onChange={onSort} />
+            <SortBy active={sort.value === 'amount'} direction={sort.direction} text="Betrag" value={'amount'} onChange={onSort} />
+            <Filter items={FILTERS} onChange={filterTransactionsByType} />
             <TransactionList onReload={reloadTransactions} isFetching={isFetching} error={error} offset={pagination.offset} items={shownTransactions} />
             <Pagination onChange={handlePageChange} active={pagination.active} total={Math.ceil(shownTransactions.length / MAX_NUMBER_TRANSACTIONS)} />
         </div>
