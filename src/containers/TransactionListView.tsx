@@ -5,7 +5,6 @@ import { Filter, type FilterType } from "../components/Filter";
 import { Search } from "../components/Search";
 import { SortBy, type Sort, type SortDirection } from "../components/SortBy";
 import { Pagination } from "../components/Pagination";
-import { useTransactions } from "../hooks/useTransactions";
 import { processTransactions } from "../utils/transactionUtils";
 
 const MAX_NUMBER_TRANSACTIONS = 5;
@@ -20,7 +19,14 @@ const FILTERS: FilterType[] = [{
     value: 'expense'
 }];
 
-export const TransActionListView = () => {
+type TransActionListViewProps = {
+    transactions: Transaction[];
+    isFetching: boolean;
+    error: string | null;
+    reloadTransactions: () => void;
+}
+
+export const TransActionListView = ({ transactions, isFetching, error, reloadTransactions }: TransActionListViewProps) => {
     const [filterType, setFilterType] = useState<string>('all');
     const [searchWord, setSearchWord] = useState("");
     const [sort, setSort] = useState<Sort<Transaction>>({
@@ -32,8 +38,6 @@ export const TransActionListView = () => {
         offset: 0,
     });
 
-
-    const { isFetching, error, transactions, reloadTransactions } = useTransactions();
 
     const searchForRecipient = (recipient: string) => {
         setSearchWord(recipient);
